@@ -1,358 +1,359 @@
 <script lang="ts">
-	import { normLang } from "@utils/post-lang";
-	import { onDestroy, onMount } from "svelte";
+import { normLang } from "@utils/post-lang";
+import { onDestroy, onMount } from "svelte";
 
-	// A small screen-printing simulator built from stacked SVG filters.
-	// Every physical defect maps to one filter stage; the sliders are the
-	// press operator's controls.
+// A small screen-printing simulator built from stacked SVG filters.
+// Every physical defect maps to one filter stage; the sliders are the
+// press operator's controls.
 
-	type View = "all" | "k" | "m" | "c" | "y";
-	type BrowserKind = "chromium" | "safari" | "other" | "unknown";
+type View = "all" | "k" | "m" | "c" | "y";
+type BrowserKind = "chromium" | "safari" | "other" | "unknown";
 
-	// The Chinese and English posts share this widget, so the copy follows the
-	// article language: <ScreenPrintLab client:load lang="en" />. Values go
-	// through normLang(), so "zh_CN" works and anything unknown or missing
-	// falls back to English like the rest of the blog.
-	export let lang: string = "";
+// The Chinese and English posts share this widget, so the copy follows the
+// article language: <ScreenPrintLab client:load lang="en" />. Values go
+// through normLang(), so "zh_CN" works and anything unknown or missing
+// falls back to English like the rest of the blog.
+export let lang = "";
 
-	const STRINGS = {
-		zh: {
-			warningTitle: "建议使用 Chrome / Chromium 内核浏览器",
-			warningSafari:
-				"这组 SVG 滤镜很重。Safari 对 SVG filter 的优化极差，默认先不加载，点「玩一玩」手动开启。",
-			warningOther:
-				"这组 SVG 滤镜很重。当前浏览器的滤镜性能可能较差，滚动时会更明显。",
-			plotLabel:
-				"三维视角下的 XY 坐标系与 K、M、C、Y 四条不同频率的正弦波，带有可调的油墨、网眼、渗墨和纸纹参数",
-			play: "玩一玩",
-			gate: "Safari 对 SVG filter 的优化极差，点击后才会开始渲染。",
-			viewGroup: "查看单块印版",
-			overprint: "套印",
-			zOrder: "印版按亮度从暗到亮排列",
-			exposure: "曝光偏差",
-			seepSpread: "渗墨晕散范围",
-			mesh: "网目密度",
-			inkClog: "油墨堵网",
-			bleed: "油墨扩散",
-			edge: "文字边缘模糊",
-			misreg: "套色错位",
-			grain: "纸纹强度",
-			clogNote: "堵网概率",
-			overTerm: "过曝项",
-			inkTerm: "油墨项",
-			replate: "重新制版",
-			reset: "复位",
-			under: "欠",
-			over: "过",
-		},
-		en: {
-			warningTitle: "Best viewed in a Chromium browser",
-			warningSafari:
-				"These SVG filters are heavy. Safari is very slow with them, so nothing loads until you press Play.",
-			warningOther:
-				"These SVG filters are heavy. This browser may handle them poorly, especially while scrolling.",
-			plotLabel:
-				"A three-dimensional view of the XY axes with four sine waves at different frequencies in K, M, C and Y, plus adjustable ink, mesh, bleed and paper settings",
-			play: "Play",
-			gate: "Safari is very slow with SVG filters. Rendering starts after you press Play.",
-			viewGroup: "Plate view",
-			overprint: "All",
-			zOrder: "Plates ordered from dark to light",
-			exposure: "Exposure",
-			seepSpread: "Bleed spread",
-			mesh: "Mesh density",
-			inkClog: "Ink clogging",
-			bleed: "Ink spread",
-			edge: "Type edge blur",
-			misreg: "Misregistration",
-			grain: "Paper grain",
-			clogNote: "Clog probability",
-			overTerm: "overexposure",
-			inkTerm: "ink",
-			replate: "Re-plate",
-			reset: "Reset",
-			under: "under",
-			over: "over",
-		},
-	} as const;
+const STRINGS = {
+	zh: {
+		warningTitle: "建议使用 Chrome / Chromium 内核浏览器",
+		warningSafari:
+			"这组 SVG 滤镜很重。Safari 对 SVG filter 的优化极差，默认先不加载，点「玩一玩」手动开启。",
+		warningOther:
+			"这组 SVG 滤镜很重。当前浏览器的滤镜性能可能较差，滚动时会更明显。",
+		plotLabel:
+			"三维视角下的 XY 坐标系与 K、M、C、Y 四条不同频率的正弦波，带有可调的油墨、网眼、渗墨和纸纹参数",
+		play: "玩一玩",
+		gate: "Safari 对 SVG filter 的优化极差，点击后才会开始渲染。",
+		viewGroup: "查看单块印版",
+		overprint: "套印",
+		zOrder: "印版按亮度从暗到亮排列",
+		exposure: "曝光偏差",
+		seepSpread: "渗墨晕散范围",
+		mesh: "网目密度",
+		inkClog: "油墨堵网",
+		bleed: "油墨扩散",
+		edge: "文字边缘模糊",
+		misreg: "套色错位",
+		grain: "纸纹强度",
+		clogNote: "堵网概率",
+		overTerm: "过曝项",
+		inkTerm: "油墨项",
+		replate: "重新制版",
+		reset: "复位",
+		under: "欠",
+		over: "过",
+	},
+	en: {
+		warningTitle: "Best viewed in a Chromium browser",
+		warningSafari:
+			"These SVG filters are heavy. Safari is very slow with them, so nothing loads until you press Play.",
+		warningOther:
+			"These SVG filters are heavy. This browser may handle them poorly, especially while scrolling.",
+		plotLabel:
+			"A three-dimensional view of the XY axes with four sine waves at different frequencies in K, M, C and Y, plus adjustable ink, mesh, bleed and paper settings",
+		play: "Play",
+		gate: "Safari is very slow with SVG filters. Rendering starts after you press Play.",
+		viewGroup: "Plate view",
+		overprint: "All",
+		zOrder: "Plates ordered from dark to light",
+		exposure: "Exposure",
+		seepSpread: "Bleed spread",
+		mesh: "Mesh density",
+		inkClog: "Ink clogging",
+		bleed: "Ink spread",
+		edge: "Type edge blur",
+		misreg: "Misregistration",
+		grain: "Paper grain",
+		clogNote: "Clog probability",
+		overTerm: "overexposure",
+		inkTerm: "ink",
+		replate: "Re-plate",
+		reset: "Reset",
+		under: "under",
+		over: "over",
+	},
+} as const;
 
-	$: ui = STRINGS[normLang(lang)];
+$: ui = STRINGS[normLang(lang)];
 
-	let exposure = -0.3;
-	let seepSpread = 34;
-	let mesh = 0.55;
-	let clog = 0.24;
-	let bleed = 3.4;
-	let edge = 0.6;
-	let misreg = 5;
-	let grain = 0.14;
-	let seed = 7;
-	let view: View = "all";
+let exposure = -0.3;
+let seepSpread = 34;
+let mesh = 0.55;
+let clog = 0.24;
+let bleed = 3.4;
+let edge = 0.6;
+let misreg = 5;
+let grain = 0.14;
+let seed = 7;
+let view: View = "all";
 
-	// The SVG has many filter primitives across twelve layers. Only mount the
-	// heavy part while it is near the viewport; the stage keeps its size so the
-	// page layout does not jump.
-	let stageEl: HTMLDivElement;
-	let visible = false;
-	let browser: BrowserKind = "unknown";
-	// Safari gets a click-to-render gate; Chromium and other engines start
-	// rendering as soon as the component is hydrated.
-	let renderEnabled = false;
-	let pressing = false;
-	let pressTimer: number | undefined;
+// The SVG has many filter primitives across twelve layers. Only mount the
+// heavy part while it is near the viewport; the stage keeps its size so the
+// page layout does not jump.
+let stageEl: HTMLDivElement;
+let visible = false;
+let browser: BrowserKind = "unknown";
+// Safari gets a click-to-render gate; Chromium and other engines start
+// rendering as soon as the component is hydrated.
+let renderEnabled = false;
+let pressing = false;
+let pressTimer: number | undefined;
 
-	function startRender() {
-		if (pressing || renderEnabled) return;
-		pressing = true;
-		pressTimer = window.setTimeout(() => {
-			renderEnabled = true;
-			pressing = false;
-		}, 300);
-	}
+function startRender() {
+	if (pressing || renderEnabled) return;
+	pressing = true;
+	pressTimer = window.setTimeout(() => {
+		renderEnabled = true;
+		pressing = false;
+	}, 300);
+}
 
-	onDestroy(() => {
-		if (pressTimer) window.clearTimeout(pressTimer);
-	});
+onDestroy(() => {
+	if (pressTimer) window.clearTimeout(pressTimer);
+});
 
-	$: active = visible && renderEnabled;
+$: active = visible && renderEnabled;
 
-	onMount(() => {
-		const ua = navigator.userAgent;
-		const uaData = (
-			navigator as Navigator & {
-				userAgentData?: { brands?: { brand: string }[] };
-			}
-		).userAgentData;
-		const brandIsChromium = uaData?.brands?.some((b) =>
-			/Chromium|Google Chrome|Microsoft Edge|Opera|Brave/i.test(b.brand),
-		);
-		const isIOSWebKit = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
-		const isChromium =
-			brandIsChromium ??
-			(!isIOSWebKit && /Chrome\/|Chromium\/|Edg\/|OPR\//i.test(ua));
-		const isSafari =
-			!isChromium &&
-			(isIOSWebKit || (/Safari\//i.test(ua) && !/Android/i.test(ua)));
-
-		browser = isChromium ? "chromium" : isSafari ? "safari" : "other";
-		renderEnabled = browser !== "safari";
-
-		if (!("IntersectionObserver" in window)) {
-			visible = true;
-			return;
+onMount(() => {
+	const ua = navigator.userAgent;
+	const uaData = (
+		navigator as Navigator & {
+			userAgentData?: { brands?: { brand: string }[] };
 		}
-		const observer = new IntersectionObserver(
-			(entries) => {
-				visible = entries[0]?.isIntersecting ?? true;
-			},
-			{ rootMargin: "300px 0px", threshold: 0 },
-		);
-		observer.observe(stageEl);
-		return () => observer.disconnect();
+	).userAgentData;
+	const brandIsChromium = uaData?.brands?.some((b) =>
+		/Chromium|Google Chrome|Microsoft Edge|Opera|Brave/i.test(b.brand),
+	);
+	const isIOSWebKit = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+	const isChromium =
+		brandIsChromium ??
+		(!isIOSWebKit && /Chrome\/|Chromium\/|Edg\/|OPR\//i.test(ua));
+	const isSafari =
+		!isChromium &&
+		(isIOSWebKit || (/Safari\//i.test(ua) && !/Android/i.test(ua)));
+
+	browser = isChromium ? "chromium" : isSafari ? "safari" : "other";
+	renderEnabled = browser !== "safari";
+
+	if (!("IntersectionObserver" in window)) {
+		visible = true;
+		return;
+	}
+	const observer = new IntersectionObserver(
+		(entries) => {
+			visible = entries[0]?.isIntersecting ?? true;
+		},
+		{ rootMargin: "300px 0px", threshold: 0 },
+	);
+	observer.observe(stageEl);
+	return () => observer.disconnect();
+});
+
+const paper = "#e8dfc9";
+
+// K → M → C → Y is also darkest → lightest. Each ink is one z-slice
+// through the same field, at its own frequency.
+const plates = [
+	{
+		id: "k",
+		label: "K",
+		color: "#141414",
+		rgb: [0.08, 0.08, 0.08],
+		seed: 31,
+		freq: 2,
+		stroke: 6.5,
+	},
+	{
+		id: "m",
+		label: "M",
+		color: "#d81b60",
+		rgb: [0.85, 0.11, 0.38],
+		seed: 47,
+		freq: 2,
+		stroke: 5.5,
+	},
+	{
+		id: "c",
+		label: "C",
+		color: "#0b8fa8",
+		rgb: [0.04, 0.56, 0.66],
+		seed: 53,
+		freq: 2,
+		stroke: 4.5,
+	},
+	{
+		id: "y",
+		label: "Y",
+		color: "#dfa900",
+		rgb: [0.87, 0.66, 0.0],
+		seed: 61,
+		freq: 2,
+		stroke: 4,
+	},
+] as const;
+
+// Repeat the CMYK set three times. The first pass is solid; each pass
+// behind it is dashed, thinner, and has larger gaps.
+const passes = 3;
+const layers = Array.from({ length: passes }, (_, pass) =>
+	plates.map((ink, i) => {
+		const t = pass / (passes - 1);
+		const z = pass * plates.length + i;
+		return {
+			...ink,
+			id: `${ink.id}-${pass}`,
+			ink: ink.id,
+			pass,
+			z,
+			phase: -(z * Math.PI) / 6 + Math.sin(z) * 0.4 + Math.random() * 0.2,
+			stroke: ink.stroke * (1 - 0.42 * t),
+			dash:
+				pass === 0
+					? "none"
+					: `${(9 - 4 * t).toFixed(1)} ${(6 + 14 * t).toFixed(1)}`,
+			seep: pass === 0,
+		};
+	}),
+).flat();
+const totalLayers = layers.length;
+const zMax = totalLayers - 1;
+
+// Exposure is a signed window: -1 is underexposed, +1 is overexposed.
+// Underexposure leaves a soft, over-open stencil edge (seep); overexposure
+// cures the image apertures shut (clog).
+$: underExposure = Math.max(0, -exposure);
+$: overExposure = Math.max(0, exposure);
+$: seepThreshold = 1.02 - 0.5 * underExposure;
+// Mesh clogging has two inputs: overexposure closing the apertures, and the
+// ink itself (dried pigment, dust, bubbles).
+$: clogProbability = Math.min(1, 0.7 * overExposure + 0.9 * clog);
+$: clogThreshold = 0.985 - 0.36 * clogProbability;
+
+const defaults = {
+	exposure: -0.3,
+	seepSpread: 34,
+	mesh: 0.55,
+	clog: 0.24,
+	bleed: 3.4,
+	edge: 0.6,
+	misreg: 5,
+	grain: 0.14,
+	seed: 7,
+};
+
+function reseed() {
+	seed = Math.floor(Math.random() * 900) + 10;
+}
+
+function exposureText(v: number) {
+	if (v < -0.005) return `${ui.under} ${Math.abs(v).toFixed(2)}`;
+	if (v > 0.005) return `${ui.over} ${v.toFixed(2)}`;
+	return "0.00";
+}
+
+function reset() {
+	exposure = defaults.exposure;
+	seepSpread = defaults.seepSpread;
+	mesh = defaults.mesh;
+	clog = defaults.clog;
+	bleed = defaults.bleed;
+	edge = defaults.edge;
+	misreg = defaults.misreg;
+	grain = defaults.grain;
+	seed = defaults.seed;
+	view = "all";
+}
+
+function rand01(n: number) {
+	const x = Math.sin(n) * 43758.5453123;
+	return x - Math.floor(x);
+}
+
+// Registration error is seeded, so every plate gets its own direction
+// and magnitude; “重新制版” produces a new set of offsets.
+function buildRegistration(s: number, magnitude: number) {
+	const out: Record<string, { x: number; y: number }> = {};
+	plates.forEach((plate, i) => {
+		const angle = rand01(s * 0.137 + i * 11.731 + 3) * Math.PI * 2;
+		const radius =
+			magnitude * (0.45 + 0.55 * rand01(s * 0.417 + i * 5.219 + 7));
+		out[plate.id] = {
+			x: Math.cos(angle) * radius,
+			y: Math.sin(angle) * radius,
+		};
 	});
+	return out;
+}
 
-	const paper = "#e8dfc9";
+let registration: ReturnType<typeof buildRegistration>;
+$: registration = buildRegistration(seed, misreg);
 
-	// K → M → C → Y is also darkest → lightest. Each ink is one z-slice
-	// through the same field, at its own frequency.
-	const plates = [
-		{
-			id: "k",
-			label: "K",
-			color: "#141414",
-			rgb: [0.08, 0.08, 0.08],
-			seed: 31,
-			freq: 2,
-			stroke: 6.5,
-		},
-		{
-			id: "m",
-			label: "M",
-			color: "#d81b60",
-			rgb: [0.85, 0.11, 0.38],
-			seed: 47,
-			freq: 2,
-			stroke: 5.5,
-		},
-		{
-			id: "c",
-			label: "C",
-			color: "#0b8fa8",
-			rgb: [0.04, 0.56, 0.66],
-			seed: 53,
-			freq: 2,
-			stroke: 4.5,
-		},
-		{
-			id: "y",
-			label: "Y",
-			color: "#dfa900",
-			rgb: [0.87, 0.66, 0.0],
-			seed: 61,
-			freq: 2,
-			stroke: 4,
-		},
-	] as const;
+// Oblique 3D projection: x right, y up, z away and up-right at 30°.
+// Back slices are also a little smaller, which reads as perspective.
+const OX = 58;
+const OY = 440;
+const XS = 598;
+const YS = 60;
+const ZSX = 24.25;
+const ZSY = 14;
+const PERSP = 0.01;
 
-	// Repeat the CMYK set three times. The first pass is solid; each pass
-	// behind it is dashed, thinner, and has larger gaps.
-	const passes = 3;
-	const layers = Array.from({ length: passes }, (_, pass) =>
-		plates.map((ink, i) => {
-			const t = pass / (passes - 1);
-			const z = pass * plates.length + i;
-			return {
-				...ink,
-				id: `${ink.id}-${pass}`,
-				ink: ink.id,
-				pass,
-				z,
-				phase: -(z * Math.PI) / 6 + Math.sin(z) * 0.4 + Math.random() * 0.2,
-				stroke: ink.stroke * (1 - 0.42 * t),
-				dash:
-					pass === 0
-						? "none"
-						: `${(9 - 4 * t).toFixed(1)} ${(6 + 14 * t).toFixed(1)}`,
-				seep: pass === 0,
-			};
-		}),
-	).flat();
-	const totalLayers = layers.length;
-	const zMax = totalLayers - 1;
+// The plot area is a fixed screen-space rectangle. Waves are clipped to it;
+// the coordinate axes may continue outside it independently.
+const PLOT = { x0: 48, x1: 648, y0: 180, y1: 540 };
 
-	// Exposure is a signed window: -1 is underexposed, +1 is overexposed.
-	// Underexposure leaves a soft, over-open stencil edge (seep); overexposure
-	// cures the image apertures shut (clog).
-	$: underExposure = Math.max(0, -exposure);
-	$: overExposure = Math.max(0, exposure);
-	$: seepThreshold = 1.02 - 0.5 * underExposure;
-	// Mesh clogging has two inputs: overexposure closing the apertures, and the
-	// ink itself (dried pigment, dust, bubbles).
-	$: clogProbability = Math.min(1, 0.7 * overExposure + 0.9 * clog);
-	$: clogThreshold = 0.985 - 0.36 * clogProbability;
+function depthScale(z: number) {
+	return 1 - z * PERSP;
+}
 
-	const defaults = {
-		exposure: -0.3,
-		seepSpread: 34,
-		mesh: 0.55,
-		clog: 0.24,
-		bleed: 3.4,
-		edge: 0.6,
-		misreg: 5,
-		grain: 0.14,
-		seed: 7,
-	};
+function sx(x: number, z: number) {
+	return OX + x * XS * depthScale(z) + z * ZSX;
+}
 
-	function reseed() {
-		seed = Math.floor(Math.random() * 900) + 10;
+function sy(_x: number, y: number, z: number) {
+	return OY - y * YS * depthScale(z) - z * ZSY;
+}
+
+// Each wave is drawn across the whole plot rectangle, then clipped by it.
+// The x-axis can end wherever it likes; the waves ignore it.
+function wavePath(freq: number, phase: number, z: number): string {
+	const steps = 320;
+	const s = depthScale(z);
+	const t0 = (PLOT.x0 - OX - z * ZSX) / (XS * s);
+	const t1 = (PLOT.x1 - OX - z * ZSX) / (XS * s);
+	const span = t1 - t0;
+	let d = "";
+	for (let i = 0; i <= steps; i++) {
+		const t = t0 + (span * i) / steps;
+		const y = Math.sin((i / steps) * Math.PI * 2 * freq + phase);
+		d += `${i === 0 ? "M" : "L"}${sx(t, z).toFixed(1)} ${sy(t, y, z).toFixed(1)} `;
 	}
+	return d;
+}
 
-	function exposureText(v: number) {
-		if (v < -0.005) return `${ui.under} ${Math.abs(v).toFixed(2)}`;
-		if (v > 0.005) return `${ui.over} ${v.toFixed(2)}`;
-		return "0.00";
-	}
+// Paint back to front so the near (dark) plate stays crisp.
+const renderLayers = [...layers].reverse();
 
-	function reset() {
-		exposure = defaults.exposure;
-		seepSpread = defaults.seepSpread;
-		mesh = defaults.mesh;
-		clog = defaults.clog;
-		bleed = defaults.bleed;
-		edge = defaults.edge;
-		misreg = defaults.misreg;
-		grain = defaults.grain;
-		seed = defaults.seed;
-		view = "all";
-	}
-
-	function rand01(n: number) {
-		const x = Math.sin(n) * 43758.5453123;
-		return x - Math.floor(x);
-	}
-
-	// Registration error is seeded, so every plate gets its own direction
-	// and magnitude; “重新制版” produces a new set of offsets.
-	function buildRegistration(s: number, magnitude: number) {
-		const out: Record<string, { x: number; y: number }> = {};
-		plates.forEach((plate, i) => {
-			const angle = rand01(s * 0.137 + i * 11.731 + 3) * Math.PI * 2;
-			const radius =
-				magnitude * (0.45 + 0.55 * rand01(s * 0.417 + i * 5.219 + 7));
-			out[plate.id] = {
-				x: Math.cos(angle) * radius,
-				y: Math.sin(angle) * radius,
-			};
-		});
-		return out;
-	}
-
-	$: registration = buildRegistration(seed, misreg);
-
-	// Oblique 3D projection: x right, y up, z away and up-right at 30°.
-	// Back slices are also a little smaller, which reads as perspective.
-	const OX = 58;
-	const OY = 440;
-	const XS = 598;
-	const YS = 60;
-	const ZSX = 24.25;
-	const ZSY = 14;
-	const PERSP = 0.01;
-
-	// The plot area is a fixed screen-space rectangle. Waves are clipped to it;
-	// the coordinate axes may continue outside it independently.
-	const PLOT = { x0: 48, x1: 648, y0: 180, y1: 540 };
-
-	function depthScale(z: number) {
-		return 1 - z * PERSP;
-	}
-
-	function sx(x: number, z: number) {
-		return OX + x * XS * depthScale(z) + z * ZSX;
-	}
-
-	function sy(x: number, y: number, z: number) {
-		return OY - y * YS * depthScale(z) - z * ZSY;
-	}
-
-	// Each wave is drawn across the whole plot rectangle, then clipped by it.
-	// The x-axis can end wherever it likes; the waves ignore it.
-	function wavePath(freq: number, phase: number, z: number): string {
-		const steps = 320;
-		const s = depthScale(z);
-		const t0 = (PLOT.x0 - OX - z * ZSX) / (XS * s);
-		const t1 = (PLOT.x1 - OX - z * ZSX) / (XS * s);
-		const span = t1 - t0;
-		let d = "";
-		for (let i = 0; i <= steps; i++) {
-			const t = t0 + (span * i) / steps;
-			const y = Math.sin((i / steps) * Math.PI * 2 * freq + phase);
-			d += `${i === 0 ? "M" : "L"}${sx(t, z).toFixed(1)} ${sy(t, y, z).toFixed(1)} `;
-		}
-		return d;
-	}
-
-	// Paint back to front so the near (dark) plate stays crisp.
-	const renderLayers = [...layers].reverse();
-
-	// Hatching for the y-z plane: lines y = -0.2 z + c, clipped to y ∈ [-1, 1].
-	// A print has only four inks, so the plane is shaded by line density, not
-	// by a grey fill.
-	const HATCH_SLOPE = 0.4;
-	const HATCH_STEP = 0.12;
-	const hatchLines: { x1: number; y1: number; x2: number; y2: number }[] = [];
-	const hatchMax = 1 + HATCH_SLOPE * zMax;
-	for (let c = -1; c <= hatchMax; c += HATCH_STEP) {
-		const z0 = Math.max(0, (c - 1) / HATCH_SLOPE);
-		const z1 = Math.min(zMax, (c + 1) / HATCH_SLOPE);
-		if (z1 <= z0) continue;
-		hatchLines.push({
-			x1: sx(0, z0),
-			y1: sy(0, c - HATCH_SLOPE * z0, z0),
-			x2: sx(0, z1),
-			y2: sy(0, c - HATCH_SLOPE * z1, z1),
-		});
-	}
+// Hatching for the y-z plane: lines y = -0.2 z + c, clipped to y ∈ [-1, 1].
+// A print has only four inks, so the plane is shaded by line density, not
+// by a grey fill.
+const HATCH_SLOPE = 0.4;
+const HATCH_STEP = 0.12;
+const hatchLines: { x1: number; y1: number; x2: number; y2: number }[] = [];
+const hatchMax = 1 + HATCH_SLOPE * zMax;
+for (let c = -1; c <= hatchMax; c += HATCH_STEP) {
+	const z0 = Math.max(0, (c - 1) / HATCH_SLOPE);
+	const z1 = Math.min(zMax, (c + 1) / HATCH_SLOPE);
+	if (z1 <= z0) continue;
+	hatchLines.push({
+		x1: sx(0, z0),
+		y1: sy(0, c - HATCH_SLOPE * z0, z0),
+		x2: sx(0, z1),
+		y2: sy(0, c - HATCH_SLOPE * z1, z1),
+	});
+}
 </script>
 
 <div class="sp-lab">

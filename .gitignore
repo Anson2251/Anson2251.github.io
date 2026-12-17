@@ -7,3 +7,5 @@ vendor
 old
 .DS_Store
 docs/sitemap.xml
+blog/src/content/posts/preview/
+blog/scripts/

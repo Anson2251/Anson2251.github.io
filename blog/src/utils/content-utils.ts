@@ -130,9 +130,7 @@ export async function getCategoryList(): Promise<Category[]> {
 		}
 
 		for (const categoryName of group.categories) {
-			count[categoryName] = count[categoryName]
-				? count[categoryName] + 1
-				: 1;
+			count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
 		}
 	}
 

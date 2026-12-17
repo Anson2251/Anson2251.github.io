@@ -1,8 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { getPostSlug } from "@utils/content-utils";
 import { getPostUrlBySlug } from "@utils/url-utils";
 import PostCard from "./PostCard.astro";
-import { getPostSlug } from "@utils/content-utils";
 
 const { page } = Astro.props;
 
