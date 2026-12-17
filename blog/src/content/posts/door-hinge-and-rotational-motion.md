@@ -79,13 +79,13 @@ $$
 \sum \tau_i = \sum \|\vec{d}_i\| \, \|\vec{F}_i\| \sin\theta_i
 $$
 
-Let's call our new "mass" $I$, defined like $m = F/a$:
+If we map $m = F/a$ from linear motion into angular space, our new "mass" $I$ should satisfy:
 
 $$
 I = \frac{\tau}{\alpha}
 $$
 
-Using polar coordinates and assuming the force $F$ is always tangential ($\sin\theta = 1$, $\|\vec{d}\| = r$), this simplifies to:
+Using polar coordinates, we only care about the tangential component of $F$ ($\sin\theta = 1$, $\|\vec{d}\| = r$), because any radial component points along $\vec{d}$ ($\sin\theta = 0$) and has no rotational effect. This simplifies the sum to:
 
 $$
 \sum \tau = \sum F r = \sum m a r
@@ -103,7 +103,13 @@ $$
 I = mr^2
 $$
 
-Because this quantity resists changes in a particle's angular velocity (or angular momentum) and stays constant for a rigid body about a fixed axis, we call it the moment of inertia.
+Because this quantity resists changes in a particle's angular velocity (or angular momentum) and stays constant for a rigid body about a fixed axis, we use it as our definition of the moment of inertia $I$:
+
+$$
+I := \sum_i m_i r_i^2
+$$
+
+where $m_i$ is the mass of the $i$-th particle and $r_i$ is its perpendicular distance from the axis of rotation.
 
 Once we have that "mass", we can translate the tools we already use in linear motion into angular space.
 
@@ -134,6 +140,30 @@ I(R, H) &= \int_0^H \int_0^R \int_0^{2\pi} \rho r^2 \, r \, d\theta \, dr \, dh 
 $$
 
 You can find the moment of inertia of any shape the same way: first find the mass per unit length, area, or volume, then integrate $r^2 \, dm$ over the object, where $dm$ is the infinitesimal mass element at distance $r$ from the rotation axis.
+
+## Moment of inertia of the door
+
+Now we can use the same method on the door from the start of this post. Model the door as a uniform thin rectangular plate of mass $M$, width $W$ (measured from the hinge at $x = 0$ to the far edge at $x = W$), and height $H$ (along the hinge axis, $y \in [0, H]$). Here we neglect the door's thickness, so every point at horizontal coordinate $x$ sits at distance $r = x$ from the hinge axis.
+
+Its surface mass density (mass per unit area) is $\sigma = \frac{M}{WH}$, so $dm = \sigma \, dx \, dy$:
+
+$$
+\begin{align}
+\sigma &= \frac{M}{WH} \\
+I_{\text{door}} &= \int_0^H \int_0^W \sigma x^2 \, dx \, dy \\
+&= \sigma H \left[ \frac{x^3}{3} \right]_0^W \\
+&= \left(\frac{M}{WH}\right) H \cdot \frac{W^3}{3} \\
+&= \frac{1}{3}MW^2
+\end{align}
+$$
+
+Notice that $H$ cancels out, because stretching a door vertically keeps every piece at the same distance $x$ from the hinge. Notice also that $I_{\text{door}} = \frac{1}{3}MW^2$ is a fixed property of the door and its hinge. If you push perpendicularly with force $F$ at distance $d$ from the hinge ($\tau = Fd$), the angular acceleration is:
+
+$$
+\alpha = \frac{\tau}{I_{\text{door}}} = \frac{3Fd}{MW^2}
+$$
+
+At the hinge ($d = 0$), $\alpha = 0$ no matter how hard you push. At the far edge ($d = W$), $d$ is as large as it can be, giving the most angular acceleration for the least force.
 
 From there, the rest of the equations follow the same pattern as linear motion. From the work done to accelerate a body from $0$ to angular velocity $\omega$, we get rotational kinetic energy $\mathrm{KE}$:
 
