@@ -10,10 +10,23 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 	title={`Apps & experiments — ${site.name}`}
 	description={site.appsDescription}
 	path="/apps"
+	pageClass="apps-shell"
 >
 	<SiteHeader appsPage />
-	<main id="main">
-		<AppsSection mode="full" />
+	<main id="main" class="apps-main">
+		<AppsSection />
 	</main>
 	<SiteFooter />
 </BaseLayout>
+
+<style>
+	:global(body.apps-shell) {
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.apps-main {
+		flex: 1 0 auto;
+	}
+</style>

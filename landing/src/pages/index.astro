@@ -1,18 +1,463 @@
 ---
-import AppsSection from "../components/AppsSection.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import WritingSection from "../components/WritingSection.astro";
+import { apps } from "../data/apps";
+import posts from "../data/posts.json";
 import { site } from "../data/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const liveCount = apps.filter((app) => (app.status ?? "live") === "live").length;
+const latestDate = posts[0]?.published ?? "";
+
+function formatDate(value: string): string {
+	return value.replaceAll("-", ".");
+}
+
+const entries = [
+	{
+		lead: "Things I've written",
+		label: "Blog",
+		meta: `${posts.length} recent · updated ${latestDate}`,
+		href: site.blogUrl,
+		external: true,
+	},
+	{
+		lead: "Tools, runtimes & toys",
+		label: "Apps",
+		meta: `${apps.length} items · ${liveCount} live`,
+		href: "/apps",
+		external: false,
+	},
+	{
+		lead: "Repositories & code",
+		label: "GitHub",
+		meta: site.owner,
+		href: site.githubUrl,
+		external: true,
+	},
+	{
+		lead: `${site.coop.term} co-op`,
+		label: "LinkedIn",
+		meta: `${site.coop.school} · ${site.coop.program}`,
+		href: site.linkedinUrl,
+		external: true,
+	},
+];
 ---
 
-<BaseLayout title={`${site.name} — ${site.owner}`} description={site.description}>
-	<span id="top"></span>
+<BaseLayout
+	title={`${site.name} — ${site.owner}`}
+	description={site.description}
+	pageClass="front-page"
+>
 	<SiteHeader />
-	<main id="main">
-		<WritingSection />
-		<AppsSection mode="preview" />
+
+	<main id="main" class="front-main wrap">
+		<div class="front-grid">
+			<section class="front-identity" aria-labelledby="front-title">
+				<p class="kicker">
+					<span>{site.owner}</span>
+					{
+						site.coop.open && (
+							<strong>
+								{site.coop.school} {site.coop.level} · {site.coop.term} Co-op
+							</strong>
+						)
+					}
+				</p>
+
+				<h1 id="front-title" class="wordmark ink-display">ansonate</h1>
+
+				<p class="intro">{site.intro}.</p>
+
+				<nav class="entries" aria-label="Directory">
+					{
+						entries.map((entry) => (
+							<a
+								class="entry-row"
+								href={entry.href}
+								target={entry.external ? "_blank" : undefined}
+								rel={entry.external ? "noreferrer" : undefined}
+							>
+								<span class="entry-lead">
+									{entry.lead} <span class="entry-arrow" aria-hidden="true">→</span>{" "}
+									<strong>{entry.label}</strong>
+								</span>
+								<span class="entry-meta">{entry.meta}</span>
+							</a>
+						))
+					}
+				</nav>
+			</section>
+
+			<section class="front-writing" aria-labelledby="writing-heading">
+				<p class="vertical-kicker" aria-hidden="true">Commonplace · 2026</p>
+
+				<div class="writing-panel">
+					<div class="writing-head">
+						<h2 id="writing-heading">Recent writing</h2>
+					</div>
+					<div class="accent-bar" aria-hidden="true"></div>
+
+					<ul class="writing-ledger">
+						{
+							posts.map((post) => (
+								<li>
+									<a class="writing-row" href={post.url} target="_blank" rel="noreferrer">
+										<time datetime={post.published}>{formatDate(post.published)}</time>
+										<span class="writing-title">{post.title}</span>
+										<span class="writing-meta">{post.category}</span>
+										<span class="writing-arrow" aria-hidden="true">↗</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
+
+					<div class="writing-foot">
+						<a class="text-link" href={site.blogUrl} target="_blank" rel="noreferrer">
+							All writing on blog.ansonate.ink <span aria-hidden="true">→</span>
+						</a>
+					</div>
+				</div>
+			</section>
+		</div>
 	</main>
+
 	<SiteFooter />
 </BaseLayout>
+
+<style>
+	:global(body.front-page) {
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.front-main {
+		flex: 1 0 auto;
+		display: flex;
+		align-items: center;
+		padding-block: clamp(24px, 4vh, 48px);
+	}
+
+	.front-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+		gap: clamp(32px, 5vw, 72px);
+		align-items: center;
+		width: 100%;
+	}
+
+	.front-identity {
+		min-width: 0;
+	}
+
+	.wordmark {
+		margin: 0.9rem 0 3rem 0;
+		font-family: var(--font-display);
+		font-size: clamp(3.3rem, 6.4vw, 5.75rem);
+		font-weight: 500;
+		letter-spacing: -0.045em;
+		line-height: 0.86;
+	}
+
+	.rule-trace {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 0.85rem;
+		margin-block: 1rem 0.9rem;
+	}
+
+	.rule-trace::before {
+		content: "";
+		height: 1px;
+		background: var(--ink);
+	}
+
+	.rule-trace span {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.intro {
+		margin: 0;
+		max-width: 38ch;
+		color: var(--ink-soft);
+		font-size: clamp(1rem, 1.3vw, 1.15rem);
+		line-height: 1.5;
+	}
+
+	.entries {
+		display: grid;
+		margin-top: clamp(18px, 2.6vh, 28px);
+		border-top: 3px solid var(--ink);
+		border-bottom: 3px solid var(--ink);
+	}
+
+	.entry-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		padding: 0.62rem 0.6rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.entry-row:last-child {
+		border-bottom: 0;
+	}
+
+	.entry-lead {
+		font-size: 0.98rem;
+		line-height: 1.35;
+	}
+
+	.entry-lead strong {
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: var(--rule);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+
+	.entry-arrow {
+		display: inline-block;
+		color: var(--muted);
+		transition: transform var(--transition);
+	}
+
+	.entry-meta {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.04em;
+	}
+
+	.entry-row:hover {
+		background-color: var(--hatch-fill);
+		background-image: var(--hatch-image);
+		color: var(--hatch-ink);
+		text-shadow: var(--shade-shadow);
+	}
+
+	.entry-row:hover strong,
+	.entry-row:hover .entry-meta,
+	.entry-row:hover .entry-arrow {
+		color: var(--hatch-ink);
+	}
+
+	.entry-row:hover strong {
+		text-decoration-color: currentColor;
+	}
+
+	.entry-row:hover .entry-arrow {
+		transform: translateX(3px);
+	}
+
+	/* Right column: vertical Swiss accent + ruled ledger */
+
+	.front-writing {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 1.15rem;
+		align-items: stretch;
+		min-width: 0;
+	}
+
+	.vertical-kicker {
+		margin: 0;
+		writing-mode: vertical-lr;
+		transform: rotate(180deg);
+		color: var(--accent);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		line-height: 1;
+		text-transform: uppercase;
+		user-select: none;
+	}
+
+	.writing-panel {
+		min-width: 0;
+	}
+
+	.writing-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.55rem;
+	}
+
+	.writing-head h2 {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.writing-head span {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.accent-bar {
+		height: 10px;
+		margin-bottom: 0.65rem;
+		background: var(--accent);
+	}
+
+	.writing-ledger {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-bottom: 2px solid var(--ink);
+	}
+
+	.writing-ledger li {
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.writing-ledger li:last-child {
+		border-bottom: 0;
+	}
+
+	.writing-row {
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr) auto auto;
+		gap: 0.85rem;
+		align-items: baseline;
+		padding: 0.72rem 0.6rem;
+		color: var(--ink);
+	}
+
+	.writing-row time {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		white-space: nowrap;
+	}
+
+	.writing-title {
+		min-width: 0;
+		font-size: 0.95rem;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+
+	.writing-meta {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.writing-arrow {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		transition: transform var(--transition);
+	}
+
+	.writing-row:hover {
+		background-color: var(--hatch-fill);
+		background-image: var(--hatch-image);
+		color: var(--hatch-ink);
+		text-shadow: var(--shade-shadow);
+	}
+
+	.writing-row:hover time,
+	.writing-row:hover .writing-meta,
+	.writing-row:hover .writing-arrow {
+		color: var(--hatch-ink);
+	}
+
+	.writing-row:hover .writing-arrow {
+		transform: translate(2px, -2px);
+	}
+
+	.writing-foot {
+		margin-top: 0.95rem;
+		text-align: right;
+	}
+
+	@media (min-width: 900px) and (min-height: 620px) {
+		:global(body.front-page) {
+			height: 100dvh;
+			display: grid;
+			grid-template-rows: auto minmax(0, 1fr) auto;
+			overflow: hidden;
+		}
+
+		.front-main {
+			min-height: 0;
+			overflow: hidden;
+			padding-block: clamp(16px, 3vh, 36px);
+		}
+	}
+
+	@media (max-width: 900px) {
+		.front-grid {
+			grid-template-columns: 1fr;
+			gap: var(--space-6);
+		}
+
+		.writing-title {
+			white-space: normal;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.front-writing {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+
+		.vertical-kicker {
+			writing-mode: horizontal-tb;
+			transform: none;
+		}
+
+		.writing-row {
+			grid-template-columns: 1fr auto;
+			gap: 0.2rem 0.75rem;
+		}
+
+		.writing-row time {
+			grid-column: 1;
+			grid-row: 1;
+		}
+
+		.writing-meta {
+			display: none;
+		}
+
+		.writing-arrow {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.writing-title {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+	}
+</style>

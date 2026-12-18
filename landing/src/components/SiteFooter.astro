@@ -5,9 +5,13 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-	<div class="footer-inner">
-		<p>© {year} {site.owner}. Built with Astro.</p>
-		<nav aria-label="Elsewhere">
+	<div class="footer-inner wrap">
+		<p class="footer-copy">
+			<span>ansonate.ink</span>
+			<span aria-hidden="true">·</span>
+			<span>© {year} {site.owner}</span>
+		</p>
+		<nav class="footer-nav" aria-label="Elsewhere">
 			<a href={site.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>
 			<a href={site.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
 			<a href={site.rssUrl} target="_blank" rel="noreferrer">RSS ↗</a>
@@ -15,3 +19,49 @@ const year = new Date().getFullYear();
 		</nav>
 	</div>
 </footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--rule);
+		background: var(--paper);
+	}
+
+	.footer-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
+		padding-block: 0.85rem;
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.footer-copy {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+	}
+
+	.footer-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.85rem;
+	}
+
+	.footer-nav a {
+		padding: 0.2rem 0.35rem;
+	}
+
+	.footer-nav a:hover {
+		background-color: var(--hatch-fill);
+		background-image: var(--hatch-image);
+		box-shadow: inset 0 0 0 1px var(--hatch-border);
+		color: var(--hatch-ink);
+		text-shadow: var(--shade-shadow);
+	}
+</style>

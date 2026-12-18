@@ -1,6 +1,9 @@
 ---
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource/barlow/400.css";
 import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
 import "@fontsource/barlow/700.css";
 import "@fontsource/maple-mono/400.css";
 import "@fontsource/maple-mono/500.css";
@@ -13,6 +16,7 @@ interface Props {
 	path?: string;
 	image?: string;
 	noindex?: boolean;
+	pageClass?: string;
 }
 
 const {
@@ -21,6 +25,7 @@ const {
 	path = Astro.url.pathname,
 	image = "/images/banner.jpg",
 	noindex = false,
+	pageClass,
 } = Astro.props;
 
 const canonical = new URL(path, "https://ansonate.ink").toString();
@@ -48,14 +53,15 @@ const ogImage = new URL(image, "https://ansonate.ink").toString();
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />
-		<meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 
 		<title>{title}</title>
 
 		<script is:inline>
 			(() => {
 				const root = document.documentElement;
+				root.classList.add("has-js");
 				let stored = null;
 				try {
 					stored = localStorage.getItem("theme");
@@ -66,13 +72,87 @@ const ogImage = new URL(image, "https://ansonate.ink").toString();
 				const dark = stored === "dark" || (stored !== "light" && systemDark);
 				root.classList.toggle("dark", dark);
 				root.style.colorScheme = dark ? "dark" : "light";
-
-				const view = new URLSearchParams(location.search).get("view");
-				if (view === "list") root.dataset.appsView = "list";
 			})();
 		</script>
 	</head>
-	<body>
+	<body class={pageClass}>
+		<svg
+			width="0"
+			height="0"
+			aria-hidden="true"
+			style="position: fixed; width: 0; height: 0; overflow: hidden; pointer-events: none;"
+		>
+			<defs>
+				<filter
+					id="ink-edge"
+					x="-8%"
+					y="-14%"
+					width="116%"
+					height="128%"
+					color-interpolation-filters="sRGB"
+				>
+					<feGaussianBlur in="SourceGraphic" stdDeviation="0.58" result="soft" />
+					<feTurbulence
+						type="fractalNoise"
+						baseFrequency="0.38"
+						numOctaves="2"
+						seed="7"
+						result="edgeNoise"
+					/>
+					<feDisplacementMap
+						in="soft"
+						in2="edgeNoise"
+						scale="2.1"
+						xChannelSelector="R"
+						yChannelSelector="G"
+						result="warped"
+					/>
+					<feComponentTransfer in="warped" result="ink">
+						<feFuncA type="linear" slope="30" intercept="-14" />
+					</feComponentTransfer>
+					<feTurbulence
+						type="fractalNoise"
+						baseFrequency="0.85"
+						numOctaves="1"
+						seed="19"
+						result="speckNoise"
+					/>
+					<feColorMatrix
+						in="speckNoise"
+						type="matrix"
+						values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"
+						result="speckAlpha"
+					/>
+					<feComponentTransfer in="speckAlpha" result="holes">
+						<feFuncA type="linear" slope="26" intercept="-21.5" />
+					</feComponentTransfer>
+					<feComposite in="ink" in2="holes" operator="out" />
+				</filter>
+				<filter
+					id="ink-text"
+					x="-4%"
+					y="-6%"
+					width="108%"
+					height="112%"
+					color-interpolation-filters="sRGB"
+				>
+					<feTurbulence
+						type="fractalNoise"
+						baseFrequency="0.65"
+						numOctaves="2"
+						seed="3"
+						result="textNoise"
+					/>
+					<feDisplacementMap
+						in="SourceGraphic"
+						in2="textNoise"
+						scale="1.35"
+						xChannelSelector="R"
+						yChannelSelector="G"
+					/>
+				</filter>
+			</defs>
+		</svg>
 		<a class="skip-link" href="#main">Skip to content</a>
 		<slot />
 	</body>
