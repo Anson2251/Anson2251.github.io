@@ -99,6 +99,9 @@
         max-width: 100%;
         overflow-x: auto;
         margin: 1em 0;
+    }
+
+    .katex-display-container .katex-display {
         padding: 0em 0.75em;
     }
 
